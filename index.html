@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tromba">
+<meta name="theme-color" content="#A07828">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<title>Diario Tromba · Teatro Massimo</title>
+<style>
+:root {
+  --bg:        #FDFAF4;
+  --bg2:       #F5F0E6;
+  --bg3:       #EDE7D5;
+  --border:    #D6C89A;
+  --gold:      #A07828;
+  --gold-l:    #C9A84C;
+  --gold-d:    #7A5A1A;
+  --ink:       #1C1A14;
+  --ink2:      #3A3420;
+  --gray:      #8A7F6A;
+  --gray-l:    #C8BFAA;
+  --blue:      #1A5276;
+  --blue-bg:   #EAF2FB;
+  --teal:      #0E6655;
+  --teal-bg:   #E8F8F5;
+  --gold-bg:   #FEF9E7;
+  --red:       #7B241C;
+  --red-bg:    #FDEDEC;
+  --purple:    #5B2C6F;
+  --purple-bg: #F5EEF8;
+  --navy-bg:   #EBF5FB;
+  --green:     #1E8449;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; background:var(--bg); color:var(--ink); font-family:'Lora',serif; overflow:hidden; }
+
+/* ── LAYOUT ── */
+.app { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+
+/* ── TOP BAR ── */
+.topbar {
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:calc(var(--safe-top) + 8px) 16px 10px;
+  flex-shrink:0;
+  position:relative;
+}
+.tm-logo-wrap { margin-bottom:4px; }
+.tm-logo-svg { width:auto; height:42px; display:block; max-width:240px; }
+.topbar-inner { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.topbar-left { flex:1; min-width:0; }
+.topbar-eyebrow { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:3px; color:var(--gray); text-transform:uppercase; margin-bottom:2px; }
+.topbar-date { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--ink); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topbar-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+.countdown-pill {
+  background:var(--gold); color:#fff;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px;
+  padding:4px 10px; border-radius:20px; white-space:nowrap;
+}
+.phase-pill {
+  font-family:'DM Mono',monospace; font-size:8px; letter-spacing:1px;
+  padding:3px 8px; border-radius:20px; border:1px solid var(--border);
+  color:var(--gray); background:var(--bg); white-space:nowrap;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-strip {
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  padding:8px 16px; flex-shrink:0;
+  display:flex; align-items:center; gap:10px;
+}
+.progress-bar-outer {
+  flex:1; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden;
+}
+.progress-bar-inner {
+  height:100%; background:linear-gradient(to right, var(--gold-d), var(--gold-l));
+  border-radius:3px; transition:width 0.4s ease;
+}
+.progress-text { font-family:'DM Mono',monospace; font-size:11px; color:var(--gold); font-weight:500; flex-shrink:0; }
+.progress-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--gray); flex-shrink:0; }
+
+/* ── SCROLL AREA ── */
+.scroll-area { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:calc(var(--safe-bot) + 80px); }
+
+/* ── NAV TABS (bottom) ── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--bg2); border-top:1px solid var(--border);
+  display:flex; padding-bottom:var(--safe-bot);
+  z-index:100;
+}
+.nav-tab {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 4px; cursor:pointer; transition:all 0.15s;
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1px;
+  color:var(--gray); text-transform:uppercase; border:none; background:none;
+}
+.nav-tab.active { color:var(--gold); }
+.nav-tab .tab-icon { font-size:20px; line-height:1; }
+
+/* ── VIEWS ── */
+.view { display:none; }
+.view.active { display:block; }
+
+/* ── DATE NAV ── */
+.date-nav-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--border);
+  gap:8px;
+}
+.date-nav-btn {
+  background:var(--bg2); border:1px solid var(--border); color:var(--gold);
+  font-family:'DM Mono',monospace; font-size:13px; padding:6px 14px;
+  border-radius:4px; cursor:pointer; flex-shrink:0; -webkit-appearance:none;
+}
+.date-nav-btn:active { background:var(--bg3); }
+.today-btn {
+  background:var(--gold); color:#fff; border:none;
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; padding:7px 14px; border-radius:4px; cursor:pointer;
+}
+.today-btn:active { opacity:0.8; }
+
+/* ── SECTION BLOCKS ── */
+.section-block { margin:10px 12px; border-radius:8px; overflow:hidden; border:1px solid var(--border); }
+.section-hdr {
+  display:flex; align-items:center; padding:12px 14px; cursor:pointer;
+  gap:10px; user-select:none;
+}
+.section-hdr:active { opacity:0.8; }
+.sec-icon { font-size:22px; flex-shrink:0; }
+.sec-text { flex:1; min-width:0; }
+.sec-tag { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; margin-bottom:1px; }
+.sec-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; color:var(--ink); }
+.sec-progress { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.sec-dots { display:flex; gap:3px; flex-wrap:wrap; max-width:60px; }
+.sec-dot { width:7px; height:7px; border-radius:50%; background:var(--bg3); border:1px solid var(--gray-l); transition:all 0.2s; flex-shrink:0; }
+.sec-dot.done { background:var(--gold); border-color:var(--gold); }
+.chevron { font-size:11px; color:var(--gray); transition:transform 0.2s; flex-shrink:0; font-family:'DM Mono',monospace; }
+.chevron.open { transform:rotate(180deg); }
+
+.section-body { display:none; border-top:1px solid var(--border); }
+.section-body.open { display:block; }
+
+/* workup */
+.s-workup .section-hdr { background:var(--blue-bg); }
+.s-workup .sec-tag { color:var(--blue); }
+.s-workup { border-left:3px solid var(--blue); }
+/* dita */
+.s-dita .section-hdr { background:var(--gold-bg); }
+.s-dita .sec-tag { color:var(--gold); }
+.s-dita { border-left:3px solid var(--gold); }
+/* flow */
+.s-flow .section-hdr { background:var(--teal-bg); }
+.s-flow .sec-tag { color:var(--teal); }
+.s-flow { border-left:3px solid var(--teal); }
+/* prova1 */
+.s-prova1 .section-hdr { background:var(--red-bg); }
+.s-prova1 .sec-tag { color:var(--red); }
+.s-prova1 { border-left:3px solid var(--red); }
+/* prova3 */
+.s-prova3 .section-hdr { background:var(--navy-bg); }
+.s-prova3 .sec-tag { color:var(--blue); }
+.s-prova3 { border-left:3px solid var(--blue); }
+
+/* ── CHECK ITEMS ── */
+.check-item {
+  display:flex; align-items:flex-start; gap:12px; padding:12px 14px;
+  border-bottom:1px solid var(--bg3); cursor:pointer;
+  transition:background 0.1s; -webkit-tap-highlight-color:transparent;
+  background:var(--bg);
+}
+.check-item:last-child { border-bottom:none; }
+.check-item:active { background:var(--bg2); }
+.check-item.checked { background:var(--bg2); }
+.checkbox {
+  width:22px; height:22px; min-width:22px; border-radius:5px;
+  border:1.5px solid var(--gray-l); background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  margin-top:1px; transition:all 0.15s; flex-shrink:0;
+}
+.check-item.checked .checkbox { background:var(--gold); border-color:var(--gold); }
+.checkmark { color:#fff; font-size:13px; opacity:0; transition:opacity 0.15s; font-weight:700; }
+.check-item.checked .checkmark { opacity:1; }
+.check-content { flex:1; min-width:0; }
+.check-title { font-family:'Lora',serif; font-size:14px; font-weight:600; color:var(--ink); line-height:1.3; }
+.check-item.checked .check-title { color:var(--gray); text-decoration:line-through; text-decoration-color:var(--gray-l); }
+.check-desc { font-size:12px; color:var(--gray); margin-top:3px; line-height:1.5; }
+.check-item.checked .check-desc { color:var(--gray-l); }
+.check-dur {
+  font-family:'DM Mono',monospace; font-size:9px; color:var(--gold-d);
+  background:var(--bg2); border:1px solid var(--border);
+  padding:2px 6px; border-radius:3px; flex-shrink:0; margin-top:2px; white-space:nowrap;
+}
+
+/* ── SUB-SECTION LABEL ── */
+.sub-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; padding:8px 14px 4px;
+  background:var(--bg2); border-bottom:1px solid var(--bg3);
+}
+.sub-label.red { color:var(--red); }
+.sub-label.purple { color:var(--purple); }
+.sub-label.blue { color:var(--blue); }
+
+/* ── BPM BOX ── */
+.bpm-box {
+  background:var(--gold-bg); border-top:1px solid var(--border);
+  padding:10px 14px;
+  font-family:'DM Mono',monospace; font-size:10px; color:var(--gold-d);
+}
+.bpm-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.bpm-field { display:flex; align-items:center; gap:4px; }
+.bpm-field label { font-size:9px; color:var(--gray); }
+.bpm-input {
+  width:44px; border:1px solid var(--border); border-radius:4px;
+  background:var(--bg); padding:4px 6px; font-family:'DM Mono',monospace;
+  font-size:11px; color:var(--ink); text-align:center;
+}
+
+/* ── NOTE AREA ── */
+.note-wrap { padding:10px 14px; background:var(--bg); border-top:1px solid var(--bg3); }
+.note-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; margin-bottom:6px; }
+.note-input {
+  width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:6px;
+  padding:10px 12px; font-family:'Lora',serif; font-size:13px; color:var(--ink);
+  resize:none; outline:none; line-height:1.6; min-height:64px;
+}
+.note-input::placeholder { color:var(--gray-l); }
+
+/* ── PASSI GRID (III prova) ── */
+.passi-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.passo-item {
+  display:flex; align-items:flex-start; gap:8px; padding:9px 10px;
+  border-bottom:1px solid var(--bg3); cursor:pointer; background:var(--bg);
+  transition:background 0.1s;
+}
+.passo-item:active { background:var(--bg2); }
+.passo-item.checked { background:var(--navy-bg); }
+.passo-item:nth-child(odd) { border-right:1px solid var(--bg3); }
+.passo-check {
+  width:18px; height:18px; min-width:18px; border-radius:3px;
+  border:1.5px solid var(--gray-l); background:var(--bg);
+  display:flex; align-items:center; justify-content:center; margin-top:1px;
+  transition:all 0.15s; flex-shrink:0;
+}
+.passo-item.checked .passo-check { background:var(--blue); border-color:var(--blue); }
+.passo-mark { color:#fff; font-size:10px; opacity:0; transition:opacity 0.1s; font-weight:700; }
+.passo-item.checked .passo-mark { opacity:1; }
+.passo-text { min-width:0; }
+.passo-title { font-size:11px; font-weight:600; color:var(--ink); line-height:1.3; }
+.passo-item.checked .passo-title { color:var(--gray); text-decoration:line-through; text-decoration-color:var(--gray-l); }
+.passo-desc { font-size:10px; color:var(--gray-l); margin-top:1px; line-height:1.4; }
+
+/* ── SAVE BUTTON ── */
+.save-btn-wrap { padding:14px 12px 4px; }
+.save-btn {
+  width:100%; background:var(--gold); color:#fff; border:none; border-radius:8px;
+  font-family:'DM Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+  padding:14px; cursor:pointer; transition:all 0.15s;
+}
+.save-btn:active { background:var(--gold-d); transform:scale(0.98); }
+.save-confirm {
+  text-align:center; font-family:'DM Mono',monospace; font-size:10px; color:var(--green);
+  padding:8px; opacity:0; transition:opacity 0.3s; letter-spacing:1px;
+}
+.save-confirm.show { opacity:1; }
+
+/* ── QUOTE STRIP ── */
+.quote-strip {
+  margin:10px 12px; padding:14px 16px;
+  background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+  text-align:center;
+}
+.quote-text { font-family:'Lora',serif; font-style:italic; font-size:13px; color:var(--ink2); line-height:1.6; }
+.quote-author { font-family:'DM Mono',monospace; font-size:9px; color:var(--gray); margin-top:6px; letter-spacing:1px; }
+
+/* ── HISTORY VIEW ── */
+.hist-container { padding:12px; }
+.hist-title { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--gray); padding:4px 0 12px; }
+.hist-empty { text-align:center; padding:60px 20px; font-family:'DM Mono',monospace; font-size:10px; color:var(--gray-l); letter-spacing:2px; text-transform:uppercase; }
+.hist-day {
+  background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+  margin-bottom:10px; overflow:hidden;
+}
+.hist-day-hdr {
+  display:flex; align-items:center; padding:12px 14px; gap:10px; cursor:pointer;
+}
+.hist-day-hdr:active { background:var(--bg3); }
+.hist-day-date { flex:1; }
+.hist-day-name { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; }
+.hist-day-full { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--ink); margin-top:1px; }
+.hist-day-pct { font-family:'DM Mono',monospace; font-size:13px; color:var(--gold); font-weight:500; }
+.hist-day-body { display:none; border-top:1px solid var(--border); padding:12px 14px; }
+.hist-day-body.open { display:block; }
+.hist-sec-name { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; margin:8px 0 4px; }
+.hist-chips { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px; }
+.hist-chip {
+  font-family:'DM Mono',monospace; font-size:8px; padding:2px 7px; border-radius:3px; letter-spacing:1px;
+}
+.hist-chip.done { background:rgba(160,120,40,0.15); color:var(--gold-d); border:1px solid var(--border); }
+.hist-chip.skip { background:var(--bg3); color:var(--gray-l); border:1px solid var(--bg3); }
+.hist-note { font-size:12px; color:var(--gray); font-style:italic; border-left:2px solid var(--border); padding-left:10px; margin-top:8px; line-height:1.5; }
+
+/* ── STATS VIEW ── */
+.stats-container { padding:12px; }
+.stat-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+.stat-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+  padding:14px 10px; text-align:center;
+}
+.stat-num { font-family:'Playfair Display',serif; font-size:32px; font-weight:900; color:var(--gold); line-height:1; }
+.stat-label { font-family:'DM Mono',monospace; font-size:8px; letter-spacing:2px; color:var(--gray); text-transform:uppercase; margin-top:4px; }
+.cal-section-title { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:3px; color:var(--gray); text-transform:uppercase; padding:4px 0 10px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-day-lbl { font-family:'DM Mono',monospace; font-size:8px; color:var(--gray); text-align:center; padding:4px 0; }
+.cal-cell {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  font-family:'DM Mono',monospace; font-size:9px; border-radius:4px;
+}
+.cal-cell.future { color:var(--gray-l); background:var(--bg2); }
+.cal-cell.empty { }
+.cal-cell.high { background:rgba(160,120,40,0.55); color:#fff; font-weight:700; }
+.cal-cell.mid  { background:rgba(160,120,40,0.30); color:var(--gold-d); }
+.cal-cell.low  { background:rgba(160,120,40,0.12); color:var(--gray); }
+.cal-cell.none { background:var(--bg3); color:var(--gray-l); }
+.cal-cell.today { outline:2px solid var(--gold); outline-offset:-1px; }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background:var(--gold); color:#fff; padding:12px 16px;
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px;
+}
+.install-banner.hidden { display:none; }
+.install-banner-text { flex:1; line-height:1.4; }
+.install-close { font-size:18px; opacity:0.8; padding:0 4px; }
+
+/* ── HAPTIC FLASH ── */
+@keyframes flash { 0%,100%{opacity:1} 50%{opacity:0.6} }
+.flash { animation:flash 0.15s ease; }
+
+/* scrollbar */
+.scroll-area::-webkit-scrollbar { width:3px; }
+.scroll-area::-webkit-scrollbar-thumb { background:var(--gray-l); border-radius:2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- INSTALL BANNER (Safari only) -->
+  <div class="install-banner hidden" id="install-banner">
+    <svg viewBox="0 0 50 52" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:auto;flex-shrink:0">
+      <g fill="rgba(255,255,255,0.9)">
+        <rect x="11" y="1" width="28" height="6" rx="0.5"/>
+        <polygon points="11,7 39,7 35,12 15,12"/>
+        <rect x="17" y="12" width="16" height="26"/>
+        <rect x="14" y="38" width="22" height="5" rx="0.3" fill="rgba(255,255,255,0.6)"/>
+        <rect x="10" y="43" width="30" height="5" rx="0.3"/>
+      </g>
+    </svg>
+    <div class="install-banner-text">
+      Aggiungi alla schermata Home:<br>
+      <strong>Condividi → Aggiungi a schermata Home</strong>
+    </div>
+    <span class="install-close" onclick="closeBanner()">✕</span>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <!-- Teatro Massimo SVG Logo -->
+        <div class="tm-logo-wrap">
+          <svg viewBox="0 0 320 64" xmlns="http://www.w3.org/2000/svg" class="tm-logo-svg" aria-label="Teatro Massimo di Palermo">
+            <!-- ── BUILDING (gold) ── -->
+            <g fill="#A07828">
+              <!-- Steps / stylobate -->
+              <rect x="2"  y="56" width="64" height="4" rx="0.5"/>
+              <rect x="5"  y="51" width="58" height="5" rx="0.5"/>
+              <rect x="8"  y="47" width="52" height="4" rx="0.5"/>
+              <!-- 7 Columns -->
+              <rect x="10" y="29" width="4" height="18"/>
+              <rect x="18" y="29" width="4" height="18"/>
+              <rect x="26" y="29" width="4" height="18"/>
+              <rect x="34" y="29" width="4" height="18"/>
+              <rect x="42" y="29" width="4" height="18"/>
+              <rect x="50" y="29" width="4" height="18"/>
+              <rect x="58" y="29" width="4" height="18"/>
+              <!-- Entablature (frieze) -->
+              <rect x="7"  y="24" width="54" height="5" rx="0.3"/>
+              <!-- Pediment (triangle) -->
+              <polygon points="34,10 7,24 61,24" fill="#B8902E"/>
+              <!-- Dome base drum -->
+              <rect x="22" y="6"  width="24" height="4" rx="0.3"/>
+              <!-- Dome ellipse -->
+              <ellipse cx="34" cy="6" rx="14" ry="9" fill="#B8902E"/>
+              <ellipse cx="34" cy="6" rx="10" ry="6.5" fill="#A07828"/>
+              <!-- Lantern -->
+              <rect x="31" y="-1" width="6" height="7" rx="0.5" fill="#B8902E"/>
+              <!-- Finial (acroterion) -->
+              <ellipse cx="34" cy="-1" rx="3" ry="3.5" fill="#B8902E"/>
+            </g>
+            <!-- ── TEXT ── -->
+            <!-- TEATRO -->
+            <text x="80" y="30"
+              font-family="'Times New Roman','Georgia',serif"
+              font-size="26" font-weight="400"
+              fill="#1C1A14" letter-spacing="6">TEATRO</text>
+            <!-- MASSIMO -->
+            <text x="79" y="58"
+              font-family="'Times New Roman','Georgia',serif"
+              font-size="30" font-weight="700"
+              fill="#1C1A14" letter-spacing="4">MASSIMO</text>
+          </svg>
+        </div>
+        <div class="topbar-date" id="topbar-date">—</div>
+      </div>
+      <div class="topbar-right">
+        <div class="countdown-pill" id="countdown-pill">— giorni</div>
+        <div class="phase-pill" id="phase-pill">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-strip">
+    <div class="progress-label" id="prog-label">0/0</div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="prog-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-text" id="prog-pct">0%</div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- ═══ TODAY VIEW ═══ -->
+    <div class="view active" id="view-today">
+
+      <!-- Date nav -->
+      <div class="date-nav-bar">
+        <button class="date-nav-btn" onclick="changeDay(-1)">‹</button>
+        <button class="today-btn" onclick="goToday()">Oggi</button>
+        <button class="date-nav-btn" onclick="changeDay(1)">›</button>
+      </div>
+
+      <!-- 1. WORK UP -->
+      <div class="section-block s-workup" id="sec-workup">
+        <div class="section-hdr" onclick="toggleSec('workup')">
+          <span class="sec-icon">🧘</span>
+          <div class="sec-text">
+            <div class="sec-tag">Sezione 1 · 20–30 min</div>
+            <div class="sec-title">Work Up</div>
+          </div>
+          <div class="sec-progress">
+            <div class="sec-dots" id="dots-workup"></div>
+            <div class="chevron" id="chev-workup">▼</div>
+          </div>
+        </div>
+        <div class="section-body" id="body-workup">
+          <div class="check-item" onclick="toggle(this)" data-id="wu-med">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content">
+              <div class="check-title">Meditazione</div>
+              <div class="check-desc">Occhi chiusi, focus sul respiro. Lascia andare i pensieri.</div>
+            </div>
+            <div class="check-dur">10 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="wu-resp">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content">
+              <div class="check-title">Respirazione diaframmatica</div>
+              <div class="check-desc">Inspira 4t – trattieni 4t – espira 8t. 10 cicli. Poi breath support su "sssss".</div>
+            </div>
+            <div class="check-dur">5–8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="wu-wim">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content">
+              <div class="check-title">Metodo Wim Hof</div>
+              <div class="check-desc">30 respiri profondi rapidi → espira e trattieni → inspira 15 sec. 3 round.</div>
+            </div>
+            <div class="check-dur">8–10 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="wu-stretch">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content">
+              <div class="check-title">Stretching collo, spalle, mandibola</div>
+              <div class="check-desc">Rotazioni lente del collo, rilascio spalle, massaggio dell'imboccatura.</div>
+            </div>
+            <div class="check-dur">3–5 min</div>
+          </div>
+          <div class="note-wrap">
+            <div class="note-label">Note Work Up</div>
+            <textarea class="note-input" id="note-workup" rows="2" placeholder="Come ti senti fisicamente oggi…" oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DITA & ARTICOLAZIONE -->
+      <div class="section-block s-dita" id="sec-dita">
+        <div class="section-hdr" onclick="toggleSec('dita')">
+          <span class="sec-icon">🎺</span>
+          <div class="sec-text">
+            <div class="sec-tag">Sezione 2 · 45–60 min</div>
+            <div class="sec-title">Dita, Articolazione & Flessibilità</div>
+          </div>
+          <div class="sec-progress">
+            <div class="sec-dots" id="dots-dita"></div>
+            <div class="chevron" id="chev-dita">▼</div>
+          </div>
+        </div>
+        <div class="section-body" id="body-dita">
+          <div class="check-item" onclick="toggle(this)" data-id="dt-c1">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Clarke n.1 — Long tones</div><div class="check-desc">Tutta l'estensione. pp → mf. Suono centrato, intonazione stabile.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-c2">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Clarke n.2 — Articolazione singola</div><div class="check-desc">♩=60, +4 bpm ad ogni ripetizione pulita.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-c3">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Clarke n.3 — Scale e arpeggi</div><div class="check-desc">Tutte le tonalità. Legato e staccato alternati.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-c4">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Clarke n.4 — Cromatico e salti</div><div class="check-desc">Coordinazione dita-lingua. Sezioni problematiche prima.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-somm">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Sommerhalder — Single Tonguing</div><div class="check-desc">"tu" preciso senza pressione. Velocità solo con chiarezza.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-1min">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">1-Minute Exercise</div><div class="check-desc">Il passaggio più difficile oggi: 1 minuto continuo. Cronometrare.</div></div>
+            <div class="check-dur">5 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="dt-flex">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Flessibilità — Lip Slur</div><div class="check-desc">Schlossberg/Stamp. Solo fiato, nessun movimento mascella.</div></div>
+            <div class="check-dur">8 min</div>
+          </div>
+          <div class="bpm-box">
+            <div>BPM registrati oggi</div>
+            <div class="bpm-row">
+              <div class="bpm-field"><label>C1</label><input class="bpm-input" type="number" id="bpm-c1" placeholder="—" oninput="autoSave()"></div>
+              <div class="bpm-field"><label>C2</label><input class="bpm-input" type="number" id="bpm-c2" placeholder="—" oninput="autoSave()"></div>
+              <div class="bpm-field"><label>C3</label><input class="bpm-input" type="number" id="bpm-c3" placeholder="—" oninput="autoSave()"></div>
+              <div class="bpm-field"><label>C4</label><input class="bpm-input" type="number" id="bpm-c4" placeholder="—" oninput="autoSave()"></div>
+              <div class="bpm-field"><label>Somm.</label><input class="bpm-input" type="number" id="bpm-somm" placeholder="—" oninput="autoSave()"></div>
+              <div class="bpm-field"><label>Max</label><input class="bpm-input" type="number" id="bpm-max" placeholder="—" oninput="autoSave()"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. FLOW -->
+      <div class="section-block s-flow" id="sec-flow">
+        <div class="section-hdr" onclick="toggleSec('flow')">
+          <span class="sec-icon">🌊</span>
+          <div class="sec-text">
+            <div class="sec-tag">Sezione 3 · 20–30 min</div>
+            <div class="sec-title">Flow</div>
+          </div>
+          <div class="sec-progress">
+            <div class="sec-dots" id="dots-flow"></div>
+            <div class="chevron" id="chev-flow">▼</div>
+          </div>
+        </div>
+        <div class="section-body" id="body-flow">
+          <div class="check-item" onclick="toggle(this)" data-id="fl-cich1">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Cichowicz Flow — fase 1</div><div class="check-desc">Intervalli congiunti. Legato assoluto, aria continua. Dinamica mp.</div></div>
+            <div class="check-dur">7 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="fl-cich2">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Cichowicz Flow — fase 2</div><div class="check-desc">Salti di terza, quinta, ottava. L'aria non si interrompe nei salti.</div></div>
+            <div class="check-dur">7 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="fl-cich3">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Cichowicz — Variazione dinamica</div><div class="check-desc">Crescendo/diminuendo senza perdere il flusso. Fondamentale per i pp.</div></div>
+            <div class="check-dur">5 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="fl-arp">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Arpeggi — Triadi e settima</div><div class="check-desc">Maggiore, minore, dom 7a, dim 7a in tutte le tonalità.</div></div>
+            <div class="check-dur">7 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="fl-voc">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Vocalizzi</div><div class="check-desc">Canta la frase del programma ad alta voce. Poi replicala sullo strumento.</div></div>
+            <div class="check-dur">5 min</div>
+          </div>
+          <div class="note-wrap">
+            <div class="note-label">Qualità del suono oggi</div>
+            <textarea class="note-input" id="note-flow" rows="2" placeholder="Fluidità, colore, proiezione…" oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. I & II PROVA -->
+      <div class="section-block s-prova1" id="sec-prova1">
+        <div class="section-hdr" onclick="toggleSec('prova1')">
+          <span class="sec-icon">🎼</span>
+          <div class="sec-text">
+            <div class="sec-tag">Sezione 4 · 40–50 min</div>
+            <div class="sec-title">I Prova + II Prova</div>
+          </div>
+          <div class="sec-progress">
+            <div class="sec-dots" id="dots-prova1"></div>
+            <div class="chevron" id="chev-prova1">▼</div>
+          </div>
+        </div>
+        <div class="section-body" id="body-prova1">
+          <div class="sub-label red">I PROVA — eliminatoria in anonimato</div>
+          <div class="check-item" onclick="toggle(this)" data-id="p1-mahler5">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Mahler — Sinfonia n.5 (p.4)</div><div class="check-desc">Solo iniziale. Funebre → eroico. Intonazione e proiezione.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p1-donizetti">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Donizetti — Don Pasquale (p.5)</div><div class="check-desc">Stile belcantistico. Leggerezza, grazia, fraseggio vocale.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p1-petruska">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Stravinskij — Petruška (p.6)</div><div class="check-desc">Carattere eroico e brillante. Ritmo preciso, colore russo.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p1-parsifal">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Wagner — Parsifal (p.7)</div><div class="check-desc">Suono solenne. Carattere sacro. Resistenza del fiato.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p1-bolero">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Ravel — Bolero, tromba piccola (p.8)</div><div class="check-desc">⚠ PICCOLA. Precisione assoluta. Disciplina e controllo.</div></div>
+          </div>
+          <div class="sub-label purple">II PROVA — Honegger Intrada (tromba in Do)</div>
+          <div class="check-item" onclick="toggle(this)" data-id="p2-honegger-lento">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Honegger Intrada — Studio lento</div><div class="check-desc">Scegli 16–32 misure. ♩=50% del tempo. Fraseggio con intenzione.</div></div>
+            <div class="check-dur">12 min</div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p2-honegger-tempo">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Honegger Intrada — A tempo</div><div class="check-desc">Esecuzione completa. L'apertura è una dichiarazione. Registra.</div></div>
+            <div class="check-dur">10 min</div>
+          </div>
+          <div class="sub-label purple">II PROVA — Passi aggiuntivi</div>
+          <div class="check-item" onclick="toggle(this)" data-id="p2-mahler6">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Mahler — Sinfonia n.6 (p.15)</div><div class="check-desc">Diverso dalla n.5. Oscuro e potente.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p2-ceneren">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Prokofiev — Cenerentola (p.16)</div><div class="check-desc">Eleganza e narrazione. Stile fiabesco ma preciso.</div></div>
+          </div>
+          <div class="check-item" onclick="toggle(this)" data-id="p2-sagra">
+            <div class="checkbox"><span class="checkmark">✓</span></div>
+            <div class="check-content"><div class="check-title">Stravinskij — Sagra primavera, piccola (p.17)</div><div class="check-desc">⚠ PICCOLA. Una nota fuori posto è fatale.</div></div>
+          </div>
+          <div class="note-wrap">
+            <div class="note-label">Note I & II Prova</div>
+            <textarea class="note-input" id="note-prova1" rows="2" placeholder="Honegger: sezione studiata, punti critici…" oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. III PROVA FINALE -->
+      <div class="section-block s-prova3" id="sec-prova3">
+        <div class="section-hdr" onclick="toggleSec('prova3')">
+          <span class="sec-icon">🏛</span>
+          <div class="sec-text">
+            <div class="sec-tag">Sezione 5 · 40–50 min</div>
+            <div class="sec-title">III Prova Finale — Passi</div>
+          </div>
+          <div class="sec-progress">
+            <div class="sec-dots" id="dots-prova3"></div>
+            <div class="chevron" id="chev-prova3">▼</div>
+          </div>
+        </div>
+        <div class="section-body" id="body-prova3">
+          <div class="sub-label blue">2–3 passi per sessione — spunta quelli studiati oggi</div>
+          <div class="passi-grid" id="passi-grid"></div>
+          <div class="note-wrap">
+            <div class="note-label">Passi studiati oggi + note</div>
+            <textarea class="note-input" id="note-prova3" rows="2" placeholder="es. Mahler 5 + Verdi Ballo — buona intonazione, lavorare sui pp…" oninput="autoSave()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTE GENERALI -->
+      <div style="margin:10px 12px;">
+        <div class="note-wrap" style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;">
+          <div class="note-label">✎ Note della giornata</div>
+          <textarea class="note-input" id="note-general" rows="3" placeholder="Cosa ha funzionato? Cosa migliorare domani? Come stava il suono?" oninput="autoSave()"></textarea>
+        </div>
+      </div>
+
+      <!-- QUOTE -->
+      <div class="quote-strip" id="quote-strip">
+        <svg viewBox="0 0 320 64" xmlns="http://www.w3.org/2000/svg" style="width:180px;height:auto;margin:0 auto 10px;display:block;opacity:0.85">
+          <g fill="#A07828">
+            <rect x="2"  y="56" width="64" height="4" rx="0.5"/>
+            <rect x="5"  y="51" width="58" height="5" rx="0.5"/>
+            <rect x="8"  y="47" width="52" height="4" rx="0.5"/>
+            <rect x="10" y="29" width="4" height="18"/>
+            <rect x="18" y="29" width="4" height="18"/>
+            <rect x="26" y="29" width="4" height="18"/>
+            <rect x="34" y="29" width="4" height="18"/>
+            <rect x="42" y="29" width="4" height="18"/>
+            <rect x="50" y="29" width="4" height="18"/>
+            <rect x="58" y="29" width="4" height="18"/>
+            <rect x="7"  y="24" width="54" height="5" rx="0.3"/>
+            <polygon points="34,10 7,24 61,24" fill="#B8902E"/>
+            <rect x="22" y="6"  width="24" height="4" rx="0.3"/>
+            <ellipse cx="34" cy="6" rx="14" ry="9" fill="#B8902E"/>
+            <ellipse cx="34" cy="6" rx="10" ry="6.5" fill="#A07828"/>
+            <rect x="31" y="-1" width="6" height="7" rx="0.5" fill="#B8902E"/>
+            <ellipse cx="34" cy="-1" rx="3" ry="3.5" fill="#B8902E"/>
+          </g>
+          <text x="80" y="30" font-family="'Times New Roman','Georgia',serif" font-size="26" font-weight="400" fill="#1C1A14" letter-spacing="6">TEATRO</text>
+          <text x="79" y="58" font-family="'Times New Roman','Georgia',serif" font-size="30" font-weight="700" fill="#1C1A14" letter-spacing="4">MASSIMO</text>
+        </svg>
+        <div class="quote-text" id="quote-text">—</div>
+        <div class="quote-author" id="quote-author"></div>
+      </div>
+
+      <!-- SAVE -->
+      <div class="save-btn-wrap">
+        <button class="save-btn" onclick="saveDay()">💾  Salva giornata</button>
+        <div class="save-confirm" id="save-confirm">✓ Giornata salvata</div>
+      </div>
+
+    </div><!-- /view-today -->
+
+    <!-- ═══ HISTORY VIEW ═══ -->
+    <div class="view" id="view-history">
+      <div class="hist-container">
+        <div class="hist-title">Storico sessioni</div>
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══ STATS VIEW ═══ -->
+    <div class="view" id="view-stats">
+      <div class="stats-container">
+        <div class="stat-cards">
+          <div class="stat-card"><div class="stat-num" id="stat-days">0</div><div class="stat-label">Giorni studiati</div></div>
+          <div class="stat-card"><div class="stat-num" id="stat-streak">0</div><div class="stat-label">Streak</div></div>
+          <div class="stat-card"><div class="stat-num" id="stat-avg">0%</div><div class="stat-label">Media</div></div>
+        </div>
+        <div class="cal-section-title">Calendario studio</div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="tab-today" onclick="switchTab('today')">
+      <span class="tab-icon">📋</span>Oggi
+    </button>
+    <button class="nav-tab" id="tab-history" onclick="switchTab('history')">
+      <span class="tab-icon">📅</span>Storico
+    </button>
+    <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')">
+      <span class="tab-icon">📊</span>Progressi
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+// ── DATA ──
+const EXAM     = new Date('2026-10-18T09:00:00');
+const START    = new Date('2026-04-20');
+const DB_KEY   = 'tromba_massimo_v1';
+
+const PASSI = [
+  ['p3-bach',     'Bach — Messa si min. (p.20)',    'Barocco. Articolazione leggera.'],
+  ['p3-bartok',   'Bartók — Concerto orch. (p.21)', 'Ritmo e carattere.'],
+  ['p3-britten',  'Britten — Midsummer (p.22)',     'Leggerezza e magia.'],
+  ['p3-brahms',   'Brahms — Sinfonia n.2 (p.23)',   'Canto, non potenza.'],
+  ['p3-donizetti','Donizetti — Don Pasquale (p.25)','Già in I prova. Perfezione.'],
+  ['p3-mahler35', 'Mahler — Sin. 3,5,6,7,9 (pp.26–30)','Cinque caratteri diversi.'],
+  ['p3-mussorg',  'Musorgskij — Quadri (p.31)',     'Ogni pannello un colore.'],
+  ['p3-prokromeo','Prokofiev — Romeo Giulietta (p.33)','Romanticismo e dramma.'],
+  ['p3-ravel',    'Ravel — Concerto Sol (p.34)',    'Dolcezza francese.'],
+  ['p3-respighi', 'Respighi — Pini di Roma (p.35)', 'Brillantezza massima.'],
+  ['p3-rossini',  'Rossini — Turco in Italia (p.36)','Grazia e controllo.'],
+  ['p3-strjuan',  'R.Strauss — Don Juan (p.37)',    'Giovinezza e coraggio.'],
+  ['p3-strsalome','R.Strauss — Salomé (p.39)',      'Sensualità e virtuosismo.'],
+  ['p3-stralpen', 'R.Strauss — Alpensinfonie (p.41)','Grandiosità senza sforzo.'],
+  ['p3-petrusk',  'Stravinskij — Petruška (p.42)',  'Già in I prova.'],
+  ['p3-sagra',    'Stravinskij — Sagra prim. (p.44)','Già in II (piccola).'],
+  ['p3-verdi-ballo','Verdi — Ballo in maschera (p.45)','Eleganza e intensità.'],
+  ['p3-verdi-trov','Verdi — Il Trovatore (p.46)',   'Appassionato e urgente.'],
+  ['p3-verdi-mac', 'Verdi — Macbeth (p.47)',        'Violento e preciso.'],
+  ['p3-wagner',   'Wagner — Parsifal (p.50)',        'Già in I prova. Sacro.'],
+];
+
+const SECTIONS = {
+  workup: ['wu-med','wu-resp','wu-wim','wu-stretch'],
+  dita:   ['dt-c1','dt-c2','dt-c3','dt-c4','dt-somm','dt-1min','dt-flex'],
+  flow:   ['fl-cich1','fl-cich2','fl-cich3','fl-arp','fl-voc'],
+  prova1: ['p1-mahler5','p1-donizetti','p1-petruska','p1-parsifal','p1-bolero','p2-honegger-lento','p2-honegger-tempo','p2-mahler6','p2-ceneren','p2-sagra'],
+  prova3: PASSI.map(p=>p[0]),
+};
+const ALL_IDS = Object.values(SECTIONS).flat();
+
+const QUOTES = [
+  ["Tre prove, un solo obiettivo: il palco del Massimo.",""],
+  ["L'anonimato della prima prova è libertà — suona senza paura.",""],
+  ["Il concorso si vince mesi prima, in sala studio.",""],
+  ["La tecnica libera la musica. Senza tecnica, non c'è libertà.","Nadia Boulanger"],
+  ["Non praticare finché non lo sai fare. Pratica finché non puoi sbagliare.",""],
+  ["Il suono fluisce quando il fiato guida e la lingua segue.","Vincent Cichowicz"],
+  ["Chi studia lento arriva primo.","Principio Clarke"],
+  ["Mahler 5 si inizia con coraggio. Si finisce con convinzione.",""],
+  ["Il Bolero di Ravel è disciplina allo stato puro.",""],
+  ["L'Honegger Intrada non si suona — si proclama.",""],
+  ["La commissione cerca un collega — sii il collega che vorresti avere.",""],
+  ["Studia il passaggio difficile, non evitarlo.",""],
+  ["La prima nota di un concorso si prepara nell'ultima sessione.",""],
+  ["Wagner richiede nobiltà. Coltivala nel tuo suono.",""],
+  ["Respira prima di suonare. Il respiro è già musica.",""],
+  ["Prokofiev è ironia e precisione insieme.",""],
+  ["La tromba piccola è un altro strumento — trattala così.",""],
+  ["Ogni Clarke completato è un passo verso Palermo.",""],
+  ["Bartók richiede ritmo e carattere. Nessuno dei due è negoziabile.",""],
+  ["Il Teatro Massimo ha ascoltato i grandi. Diventa uno di loro.",""],
+  ["Registra. Ascolta. Migliora. Ripeti.",""],
+  ["Fidati del processo. I risultati arriveranno.",""],
+  ["Suona per esprimere, non per impressionare.",""],
+  ["La costanza batte il talento quando il talento non è costante.",""],
+  ["18 ottobre 2026: questo giorno vale ogni ora di studio. Vai.",""],
+  ["Il tuo suono è la tua firma. Rendila inconfondibile.",""],
+  ["Ogni nota suonata con intenzione vale più di cento per abitudine.",""],
+  ["Suona il silenzio tanto quanto suoni le note.","Claude Debussy"],
+  ["Prepara così bene che il concorso sia la parte più facile.",""],
+  ["Non è il giorno del concorso che ti definisce — è ogni giorno prima.",""],
+];
+
+// ── STATE ──
+let db = {};
+let currentKey = todayKey();
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function keyFromDate(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function dateFromKey(k){
+  const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d);
+}
+function loadDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY))||{}; }catch(e){ return {}; } }
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function getDay(k){ return db[k]||(db[k]={checks:{},notes:{},bpm:{}}); db[k]; return db[k]; }
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', ()=>{
+  db = loadDB();
+  buildPassiGrid();
+  loadDay();
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+  registerSW();
+  showInstallBanner();
+  // open first two sections
+  toggleSec('workup');
+  toggleSec('dita');
+});
+
+// ── SERVICE WORKER ──
+function registerSW(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+
+// ── INSTALL BANNER ──
+function showInstallBanner(){
+  const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone;
+  const dismissed = localStorage.getItem('banner_dismissed');
+  if(isSafari && !isStandalone && !dismissed){
+    document.getElementById('install-banner').classList.remove('hidden');
+  }
+}
+function closeBanner(){
+  document.getElementById('install-banner').classList.add('hidden');
+  localStorage.setItem('banner_dismissed','1');
+}
+
+// ── PASSI GRID ──
+function buildPassiGrid(){
+  const grid = document.getElementById('passi-grid');
+  grid.innerHTML = PASSI.map(([id,title,desc])=>`
+    <div class="passo-item" onclick="togglePasso(this)" data-id="${id}">
+      <div class="passo-check"><span class="passo-mark">✓</span></div>
+      <div class="passo-text">
+        <div class="passo-title">${title}</div>
+        <div class="passo-desc">${desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── COUNTDOWN ──
+function updateCountdown(){
+  const now = new Date();
+  const diff = Math.ceil((EXAM - now)/86400000);
+  const pill = document.getElementById('countdown-pill');
+  if(diff > 0) pill.textContent = `${diff} giorni`;
+  else if(diff === 0) pill.textContent = '🎺 OGGI!';
+  else pill.textContent = 'Post-esame';
+}
+
+// ── PHASE ──
+function getPhase(d){
+  if(d <= new Date('2026-06-15')) return 'Fase 1 · Costruzione';
+  if(d <= new Date('2026-08-31')) return 'Fase 2 · Consolidamento';
+  if(d <= new Date('2026-09-30')) return 'Fase 3 · Intensiva';
+  return 'Fase 4 · Finale';
+}
+
+// ── LOAD DAY ──
+function loadDay(){
+  const data = getDay(currentKey);
+  const d = dateFromKey(currentKey);
+  const days_it = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  const months_it = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  document.getElementById('topbar-date').textContent = `${days_it[d.getDay()]} ${d.getDate()} ${months_it[d.getMonth()]}`;
+  document.getElementById('phase-pill').textContent = getPhase(d);
+
+  // Apply checks
+  document.querySelectorAll('.check-item[data-id]').forEach(el=>{
+    el.classList.toggle('checked', !!data.checks[el.dataset.id]);
+  });
+  document.querySelectorAll('.passo-item[data-id]').forEach(el=>{
+    el.classList.toggle('checked', !!data.checks[el.dataset.id]);
+  });
+
+  // Notes
+  ['workup','flow','prova1','prova3','general'].forEach(k=>{
+    const el = document.getElementById('note-'+k);
+    if(el) el.value = data.notes[k]||'';
+  });
+
+  // BPM
+  ['c1','c2','c3','c4','somm','max'].forEach(k=>{
+    const el = document.getElementById('bpm-'+k);
+    if(el) el.value = data.bpm&&data.bpm[k]||'';
+  });
+
+  updateProgress();
+  updateAllDots();
+  updateQuote();
+}
+
+// ── TOGGLE CHECK ──
+function toggle(el){
+  el.classList.toggle('checked');
+  const data = getDay(currentKey);
+  data.checks[el.dataset.id] = el.classList.contains('checked');
+  saveDB();
+  updateProgress();
+  updateDots(el.closest('.section-block').id.replace('sec-',''));
+  if(window.navigator.vibrate) window.navigator.vibrate(10);
+}
+
+function togglePasso(el){
+  el.classList.toggle('checked');
+  const data = getDay(currentKey);
+  data.checks[el.dataset.id] = el.classList.contains('checked');
+  saveDB();
+  updateProgress();
+  updateDots('prova3');
+  if(window.navigator.vibrate) window.navigator.vibrate(10);
+}
+
+// ── SECTION TOGGLE ──
+function toggleSec(name){
+  const body = document.getElementById('body-'+name);
+  const chev = document.getElementById('chev-'+name);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+// ── DOTS ──
+function updateDots(name){
+  const data = getDay(currentKey);
+  const ids = SECTIONS[name]||[];
+  const container = document.getElementById('dots-'+name);
+  if(!container) return;
+  container.innerHTML = ids.map(id=>`<div class="sec-dot${data.checks[id]?' done':''}"></div>`).join('');
+}
+function updateAllDots(){
+  Object.keys(SECTIONS).forEach(updateDots);
+}
+
+// ── PROGRESS ──
+function updateProgress(){
+  const data = getDay(currentKey);
+  const done = ALL_IDS.filter(id=>data.checks[id]).length;
+  const pct = ALL_IDS.length ? Math.round(done/ALL_IDS.length*100) : 0;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-label').textContent = `${done}/${ALL_IDS.length}`;
+}
+
+// ── QUOTE ──
+function updateQuote(){
+  const d = dateFromKey(currentKey);
+  const idx = Math.floor((d - START)/86400000);
+  const [q,a] = QUOTES[((idx%QUOTES.length)+QUOTES.length)%QUOTES.length];
+  document.getElementById('quote-text').textContent = `"${q}"`;
+  document.getElementById('quote-author').textContent = a ? `— ${a}` : '';
+}
+
+// ── AUTO SAVE ──
+let saveTimer;
+function autoSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    const data = getDay(currentKey);
+    ['workup','flow','prova1','prova3','general'].forEach(k=>{
+      const el = document.getElementById('note-'+k);
+      if(el) data.notes[k] = el.value;
+    });
+    data.bpm = {};
+    ['c1','c2','c3','c4','somm','max'].forEach(k=>{
+      const el = document.getElementById('bpm-'+k);
+      if(el && el.value) data.bpm[k] = el.value;
+    });
+    saveDB();
+  }, 600);
+}
+
+// ── SAVE DAY ──
+function saveDay(){
+  autoSave();
+  clearTimeout(saveTimer);
+  const data = getDay(currentKey);
+  ['workup','flow','prova1','prova3','general'].forEach(k=>{
+    const el = document.getElementById('note-'+k);
+    if(el) data.notes[k] = el.value;
+  });
+  data.bpm = {};
+  ['c1','c2','c3','c4','somm','max'].forEach(k=>{
+    const el = document.getElementById('bpm-'+k);
+    if(el && el.value) data.bpm[k] = el.value;
+  });
+  saveDB();
+  const fb = document.getElementById('save-confirm');
+  fb.classList.add('show');
+  setTimeout(()=>fb.classList.remove('show'),2000);
+  if(window.navigator.vibrate) window.navigator.vibrate([10,50,10]);
+}
+
+// ── DATE NAV ──
+function changeDay(delta){
+  const d = dateFromKey(currentKey);
+  d.setDate(d.getDate()+delta);
+  currentKey = keyFromDate(d);
+  loadDay();
+  document.getElementById('scroll-area').scrollTop = 0;
+}
+function goToday(){
+  currentKey = todayKey();
+  loadDay();
+  document.getElementById('scroll-area').scrollTop = 0;
+}
+
+// ── TAB SWITCH ──
+function switchTab(tab){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='history') renderHistory();
+  if(tab==='stats') renderStats();
+  document.getElementById('scroll-area').scrollTop = 0;
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  const list = document.getElementById('history-list');
+  const days = Object.keys(db).filter(k=>Object.values(db[k].checks||{}).some(Boolean)||db[k].notes?.general).sort().reverse();
+  if(!days.length){ list.innerHTML='<div class="hist-empty">Nessuna sessione ancora.<br>Inizia oggi!</div>'; return; }
+  const months_it=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  const days_it=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  list.innerHTML = days.map(k=>{
+    const data=db[k]; const d=dateFromKey(k);
+    const done=ALL_IDS.filter(id=>data.checks&&data.checks[id]).length;
+    const pct=Math.round(done/ALL_IDS.length*100);
+    const secLabels={workup:'Work Up',dita:'Dita',flow:'Flow',prova1:'I & II Prova',prova3:'III Prova'};
+    const secsHtml=Object.entries(SECTIONS).map(([sn,ids])=>{
+      const chips=ids.map(id=>{
+        const done2=data.checks&&data.checks[id];
+        const short=id.replace(/^[a-z0-9]+-/,'').replace(/-/g,' ');
+        return `<span class="hist-chip ${done2?'done':'skip'}">${short}</span>`;
+      }).join('');
+      return `<div class="hist-sec-name">${secLabels[sn]}</div><div class="hist-chips">${chips}</div>`;
+    }).join('');
+    const note=data.notes?.general?`<div class="hist-note">${data.notes.general}</div>`:'';
+    return `<div class="hist-day">
+      <div class="hist-day-hdr" onclick="this.nextElementSibling.classList.toggle('open')">
+        <div class="hist-day-date">
+          <div class="hist-day-name">${days_it[d.getDay()]}</div>
+          <div class="hist-day-full">${d.getDate()} ${months_it[d.getMonth()]} ${d.getFullYear()}</div>
+        </div>
+        <div class="hist-day-pct">${pct}%</div>
+      </div>
+      <div class="hist-day-body">${secsHtml}${note}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── STATS ──
+function renderStats(){
+  const days=Object.keys(db).filter(k=>Object.values(db[k].checks||{}).some(Boolean));
+  document.getElementById('stat-days').textContent=days.length;
+  // streak
+  let streak=0; const today=new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const k=keyFromDate(d);
+    if(db[k]&&Object.values(db[k].checks||{}).some(Boolean)) streak++;
+    else if(i>0) break;
+  }
+  document.getElementById('stat-streak').textContent=streak;
+  const avgs=days.map(k=>{ const done=ALL_IDS.filter(id=>db[k].checks&&db[k].checks[id]).length; return done/ALL_IDS.length*100; });
+  const avg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length):0;
+  document.getElementById('stat-avg').textContent=avg+'%';
+  renderCal();
+}
+
+function renderCal(){
+  const grid=document.getElementById('cal-grid');
+  const days_lbl=['L','M','M','G','V','S','D'];
+  const today=new Date(); today.setHours(0,0,0,0);
+  let html=days_lbl.map(d=>`<div class="cal-day-lbl">${d}</div>`).join('');
+  const cur=new Date(START);
+  const exam_end=new Date('2026-10-19');
+  let dow=cur.getDay(); const off=(dow===0?6:dow-1);
+  for(let i=0;i<off;i++) html+=`<div class="cal-cell empty"></div>`;
+  const c2=new Date(cur);
+  while(c2<=exam_end){
+    const k=keyFromDate(c2);
+    const isToday=c2.getTime()===today.getTime();
+    const isFuture=c2>today;
+    let cls='cal-cell';
+    if(isToday) cls+=' today';
+    if(isFuture){ cls+=' future'; }
+    else if(db[k]&&Object.values(db[k].checks||{}).some(Boolean)){
+      const done=ALL_IDS.filter(id=>db[k].checks&&db[k].checks[id]).length;
+      const pct=done/ALL_IDS.length;
+      cls+=pct>=0.75?' high':pct>=0.5?' mid':' low';
+    } else { cls+=' none'; }
+    html+=`<div class="${cls}">${c2.getDate()}</div>`;
+    c2.setDate(c2.getDate()+1);
+  }
+  grid.innerHTML=html;
+}
+</script>
+</body>
+</html>
