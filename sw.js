@@ -1,13 +1,14 @@
-const CACHE_NAME = 'tromba-massimo-v1';
+const CACHE_NAME = 'tromba-massimo-v2';
 const ASSETS = [
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './logo.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
-  );
+  e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -21,7 +22,7 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
-  );
+  // Don't cache the big PDF — stream it
+  if (e.request.url.includes('spartiti.pdf')) return;
+  e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request)));
 });

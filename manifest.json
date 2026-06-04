@@ -1,25 +1,15 @@
 {
   "name": "Diario Tromba — Teatro Massimo",
   "short_name": "Tromba",
-  "description": "Diario di studio giornaliero per il concorso Prima Tromba — Fondazione Teatro Massimo di Palermo",
+  "description": "Diario di studio per il concorso Prima Tromba — Fondazione Teatro Massimo di Palermo",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FDFAF4",
-  "theme_color": "#A07828",
+  "background_color": "#1A1610",
+  "theme_color": "#1A1610",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ],
   "categories": ["music", "productivity", "education"],
   "lang": "it"
